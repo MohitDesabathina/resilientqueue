@@ -1,0 +1,2 @@
+# Dependency inventory
+Generated inputs only. Source distribution excludes dependency binaries. Temurin JDK (GPLv2 with Classpath Exception) is a prerequisite. Apache Maven, Spring Boot, HikariCP, AWS SDK v2 and ElasticMQ use Apache-2.0. PostgreSQL uses the PostgreSQL License and pgJDBC uses BSD-2-Clause. JUnit uses EPL-2.0. See artifacts.lock for individual Maven coordinates and SHA-256. The initial lock records locally resolved bytes. Inspect upstream POMs and embedded META-INF notices before redistributing binaries. Transitive licensing and vulnerability review pending.
