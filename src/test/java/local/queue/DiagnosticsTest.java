@@ -64,7 +64,18 @@ class DiagnosticsTest {
             assertTrue(view.get("diagnostics").toString().contains("paused"));
         });
     }
-    
+    @Test void agingStopsNewWorkJumpingAheadButRespectsTenantTurns(){
+        q.tx.executeWithoutResult(tx->{
+            tx.setRollbackOnly();
+            var old=submit("a",0);
+            q.db.update("UPDATE jobs SET due=now()-interval '280 seconds' WHERE id=?",old);
+            var high=submit("a",9);
+            var other=submit("b",0);
+            assertEquals(old,q.claim(60).id());
+            assertEquals(other,q.claim(60).id());
+            assertEquals(high,q.claim(60).id());
+        });
+    }
     
     
 }
