@@ -76,6 +76,19 @@ class DiagnosticsTest {
             assertEquals(high,q.claim(60).id());
         });
     }
-    
+    @Test void staleRedriveCannotResetNewPoisonCycle(){
+        q.tx.executeWithoutResult(tx->{
+            tx.setRollbackOnly();
+            var id=submit("a",3);
+            q.db.update("UPDATE jobs SET state='poison',attempt=4,fence=8 WHERE id=?",id);
+            assertFalse(q.redrive(id,4L));
+            assertEquals("poison",q.db.queryForObject("SELECT state FROM jobs WHERE id=?",String.class,id));
+            assertTrue(q.redrive(id,8L));
+            assertFalse(q.redrive(id,8L));
+            var grant=q.claim(30);
+            assertEquals(9L,grant.fence());
+            assertEquals(1,grant.attempt());
+        });
+    }
     
 }
