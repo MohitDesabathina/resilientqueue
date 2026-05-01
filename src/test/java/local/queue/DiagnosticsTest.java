@@ -90,5 +90,14 @@ class DiagnosticsTest {
             assertEquals(1,grant.attempt());
         });
     }
-    
+    @Test void emptyAndInvalidFilters(){
+        var p=(Map<?,?>)q.snapshot().get("pressure");
+        assertEquals(0L,p.get("eligible"));
+        assertNull(p.get("nextDueMs"));
+        assertThrows(IllegalArgumentException.class,()->q.snapshot("bad name","",0,10));
+        assertThrows(IllegalArgumentException.class,()->q.snapshot("","unknown",0,10));
+        assertThrows(IllegalArgumentException.class,()->q.snapshot("","",-1,10));
+        assertThrows(IllegalArgumentException.class,()->q.snapshot("","",0,101));
+        assertThrows(IllegalArgumentException.class,()->q.redrive(UUID.randomUUID(),-1L));
+    }
 }
