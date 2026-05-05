@@ -1,0 +1,55 @@
+package local.queue;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.nio.file.*;
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import local.queue.QueueStore.*;
+
+class StoreTest {
+    static EmbeddedPostgres pg;
+    static QueueStore q;
+    static Path path;
+    @BeforeAll static void start() throws Exception {
+        path=Files.createTempDirectory(Path.of("target"),"db-").toAbsolutePath();
+        open();
+    }
+    static void open() throws Exception {
+        pg=Database.open(path);
+        q=new QueueStore(pg.getPostgresDatabase());
+    }
+    @AfterAll static void stop() throws Exception {if(pg!=null)pg.close();}
+    @BeforeEach void reset(){
+        q.db.execute("TRUNCATE effects,jobs,tenants");
+        q.pause(false);
+    }
+    Job add(String tenant,int priority,int delay){
+        var j=new Job(UUID.randomUUID(),tenant,"one two",priority,delay);
+        assertTrue(q.submit(j));
+        return j;
+    }
+    void expire(){ q.db.update("UPDATE jobs SET due=now()-interval '1 second'"); }
+    @Test void fairness(){
+        var low=add("a",0,0);
+        add("a",9,300);
+        var high=add("a",8,0);
+        var other=add("b",0,0);
+        q.pause(true);
+        assertNull(q.claim(10));
+        q.pause(false);
+        for(var j:List.of(high,other,low)) assertEquals(j.id(),q.claim(30).id());
+        assertNull(q.claim(10));
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+}
