@@ -42,7 +42,15 @@ class StoreTest {
         for(var j:List.of(high,other,low)) assertEquals(j.id(),q.claim(30).id());
         assertNull(q.claim(10));
     }
-    
+    @Test void validation(){
+        for(String t:List.of("","a/b","x".repeat(33)))
+            assertThrows(IllegalArgumentException.class,()->add(t,0,0));
+        assertThrows(IllegalArgumentException.class,()->add("a",10,0));
+        assertThrows(IllegalArgumentException.class,()->add("a",0,-1));
+        var j=add("a",9,86400);
+        assertFalse(q.submit(j));
+        assertThrows(Conflict.class,()->q.submit(new Job(j.id(),"a","different",9,86400)));
+    }
     
     
     
