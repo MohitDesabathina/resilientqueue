@@ -51,7 +51,18 @@ class StoreTest {
         assertFalse(q.submit(j));
         assertThrows(Conflict.class,()->q.submit(new Job(j.id(),"a","different",9,86400)));
     }
-    
+    @Test void fences(){
+        add("a",1,0);
+        var old=q.claim(5);
+        expire();
+        assertFalse(q.resolve(old,false));
+        var current=q.claim(5);
+        assertTrue(current.fence()>old.fence());
+        assertFalse(q.resolve(old,true));
+        assertTrue(q.resolve(current,false));
+        assertFalse(q.resolve(current,false));
+        assertEquals(2,q.db.queryForObject("SELECT words FROM effects",Integer.class));
+    }
     
     
     
