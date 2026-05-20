@@ -63,7 +63,19 @@ class StoreTest {
         assertFalse(q.resolve(current,false));
         assertEquals(2,q.db.queryForObject("SELECT words FROM effects",Integer.class));
     }
-    
+    @Test void retries(){
+        var j=add("a",1,0);
+        for(int i=1;i<=4;i++){
+            var g=q.claim(30);
+            assertEquals(i,g.attempt());
+            assertTrue(q.resolve(g,true));
+            assertNull(q.claim(30));
+            expire();
+        }
+        assertNull(q.claim(30));
+        assertTrue(q.redrive(j.id()));
+        assertEquals(5,q.claim(10).fence());
+    }
     
     
     
