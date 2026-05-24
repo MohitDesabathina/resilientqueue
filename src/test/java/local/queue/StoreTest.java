@@ -76,7 +76,14 @@ class StoreTest {
         assertTrue(q.redrive(j.id()));
         assertEquals(5,q.claim(10).fence());
     }
-    
+    @Test void rollback(){
+        add("a",1,0);
+        var g=q.claim(30);
+        q.db.execute("ALTER TABLE effects ADD CONSTRAINT fault CHECK(false)");
+        try {assertThrows(org.springframework.dao.DataIntegrityViolationException.class,()->q.resolve(g,false));}
+        finally {q.db.execute("ALTER TABLE effects DROP CONSTRAINT fault");}
+        assertTrue(q.resolve(g,false));
+    }
     
     
     
