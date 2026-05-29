@@ -84,7 +84,16 @@ class StoreTest {
         finally {q.db.execute("ALTER TABLE effects DROP CONSTRAINT fault");}
         assertTrue(q.resolve(g,false));
     }
-    
+    @Test void race() throws Exception {
+        add("a",1,0);
+        try(var pool=Executors.newFixedThreadPool(8)){
+            List<Future<Grant>> results=new ArrayList<>();
+            for(int i=0;i<16;i++) results.add(pool.submit(()->q.claim(30)));
+            int n=0;
+            for(var r:results) if(r.get()!=null)n++;
+            assertEquals(1,n);
+        }
+    }
     
     
     
