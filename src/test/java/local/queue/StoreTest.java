@@ -94,7 +94,12 @@ class StoreTest {
             assertEquals(1,n);
         }
     }
-    
+    @Test void restart() throws Exception {
+        var j=add("a",1,0);
+        pg.close();
+        open();
+        assertEquals(j.id(),q.claim(30).id());
+    }
     
     
     
