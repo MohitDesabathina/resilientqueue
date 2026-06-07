@@ -100,7 +100,20 @@ class StoreTest {
         open();
         assertEquals(j.id(),q.claim(30).id());
     }
-    
+    @Test void sqs() throws Exception {
+        try(var inbox=new Inbox(q)){
+            UUID id=UUID.randomUUID();
+            String message=inbox.json.writeValueAsString(new Job(id,"viaSqs","hello",5,0));
+            for(String body:List.of(message,message,"{bad")){
+                inbox.client.sendMessage(b->b.queueUrl(inbox.url).messageBody(body));
+                inbox.poll();
+                assertEquals("Online",inbox.status);
+            }
+            assertEquals(id,q.claim(30).id());
+            assertNull(q.claim(10));
+            assertEquals(1,inbox.client.receiveMessage(b->b.queueUrl(inbox.rejected)).messages().size());
+        }
+    }
     
     
     
