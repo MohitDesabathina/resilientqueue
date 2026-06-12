@@ -114,7 +114,25 @@ class StoreTest {
             assertEquals(1,inbox.client.receiveMessage(b->b.queueUrl(inbox.rejected)).messages().size());
         }
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void benchmark() throws Exception {
+        q.db.execute("""
+            INSERT INTO tenants(name) SELECT 't'||i FROM generate_series(0,49)i;
+            INSERT INTO jobs(id,tenant,priority,body,delay_seconds,due)
+            SELECT gen_random_uuid(),'t'||(i%50),(i/50)%10,repeat('sample ',40),0,now()
+            FROM generate_series(1,10000)i
+            """);
+        var raw=new ArrayList<String>();
+        raw.add("grant_ns");
+        for(int i=0;i<220;i++){
+            long start=System.nanoTime();
+            var g=q.claim(30);
+            long elapsed=System.nanoTime()-start;
+            assertTrue(q.resolve(g,false));
+            if(i>=20) raw.add(Long.toString(elapsed));
+        }
+        Files.write(Path.of("target","grant.csv"),raw);
+    }
     
     
 }
