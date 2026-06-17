@@ -133,6 +133,15 @@ class StoreTest {
         }
         Files.write(Path.of("target","grant.csv"),raw);
     }
-    
+    @Test void lockedRow() {
+        var first=add("a",9,0);
+        var second=add("a",1,0);
+        q.tx.executeWithoutResult(s->{
+            q.db.queryForList("SELECT id FROM jobs WHERE id=? FOR UPDATE",first.id());
+            var claim=CompletableFuture.supplyAsync(()->q.claim(20)).orTimeout(3,TimeUnit.SECONDS).join();
+            assertEquals(second.id(),claim.id());
+        });
+        assertEquals(first.id(),q.claim(20).id());
+    }
     
 }
