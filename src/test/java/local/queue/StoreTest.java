@@ -143,5 +143,10 @@ class StoreTest {
         });
         assertEquals(first.id(),q.claim(20).id());
     }
-    
+    @Test void abandoned(){
+        var job=add("a",1,0);
+        for(int i=1;i<=4;i++){assertEquals(i,q.claim(10).attempt());expire();}
+        assertNull(q.claim(10));
+        assertTrue(q.redrive(job.id()));
+    }
 }
