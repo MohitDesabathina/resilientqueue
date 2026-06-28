@@ -82,7 +82,13 @@ class Admin {
         result.put("ingress",inbox.counters());
         return result;
     }
-    
+    @PostMapping(value="/jobs",headers="X-Queue=local",consumes=MediaType.APPLICATION_JSON_VALUE)
+    Map<String,Boolean> submit(HttpServletRequest request) throws IOException {
+        byte[] raw=request.getInputStream().readNBytes(65537);
+        if(raw.length>65536)throw new IllegalArgumentException();
+        String text=StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString();
+        return Map.of("created",q.submit(inbox.parse(text)));
+    }
     
     
     @ExceptionHandler(QueueStore.Conflict.class) @ResponseStatus(HttpStatus.CONFLICT)
