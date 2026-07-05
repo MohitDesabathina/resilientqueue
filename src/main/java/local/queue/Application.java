@@ -89,7 +89,11 @@ class Admin {
         String text=StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString();
         return Map.of("created",q.submit(inbox.parse(text)));
     }
-    
+    @PostMapping(value="/pause/{value}",headers="X-Queue=local")
+    void pause(@PathVariable String value){
+        if(!value.equals("true") && !value.equals("false"))throw new IllegalArgumentException();
+        q.pause(Boolean.parseBoolean(value));
+    }
     
     @ExceptionHandler(QueueStore.Conflict.class) @ResponseStatus(HttpStatus.CONFLICT)
     Map<String,String> conflict(){
