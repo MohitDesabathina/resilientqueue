@@ -94,7 +94,11 @@ class Admin {
         if(!value.equals("true") && !value.equals("false"))throw new IllegalArgumentException();
         q.pause(Boolean.parseBoolean(value));
     }
-    
+    @PostMapping(value="/redrive/{id}",headers="X-Queue=local")
+    void redrive(@PathVariable UUID id,@RequestParam(required=false) String expectedFence){
+        Long fence=expectedFence==null?null:Long.valueOf(expectedFence);
+        if(!q.redrive(id,fence)) throw new QueueStore.Conflict();
+    }
     @ExceptionHandler(QueueStore.Conflict.class) @ResponseStatus(HttpStatus.CONFLICT)
     Map<String,String> conflict(){
         return Map.of("detail","Job data or lease state conflicts with this request. Refresh and check the job.");
