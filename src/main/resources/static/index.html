@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ResilientQueue · Operations</title>
+<link rel="stylesheet" href="/queue.css"><script defer src="/queue.js"></script></head>
+<body><main>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 10h20M7 17h14M7 24h9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>ResilientQueue</div>
+<div class="group"><small id="health">Connecting…</small><button id="theme">Dark mode</button></div></header>
+<div class="row intro"><div><h1>Queue overview</h1><p>Local word count worker · <span id="asOf">Waiting for snapshot</span></p></div><button id="pause" disabled>Pause worker</button></div>
+<div id="stats"></div>
+<div class="layout">
+<aside>
+<section><form id="create"><h2>Submit a job</h2>
+<fieldset id="inputs">
+<label>Tenant<input name="tenant" required pattern="[A-Za-z0-9_\-]{1,32}" maxlength="32" value="alpha" title="Use letters, numbers, hyphens or underscores"></label>
+<label>Text to count<textarea name="body" required maxlength="4096" rows="4" placeholder="Enter a sentence"></textarea></label>
+<div class="duo"><label>Priority<input name="priority" type="number" min="0" max="9" required value="5"></label>
+<label>Delay (sec)<input name="delaySeconds" type="number" min="0" max="86400" required value="0"></label></div>
+</fieldset><button class="primary" id="submit" disabled>Queue job</button>
+<p role="status" id="notice"></p></form>
+<p id="attempt" class="warning" hidden></p>
+<p>Priority 9 runs first within a tenant. Eligible jobs gain a priority point every 30 seconds, up to 9.</p>
+<details><summary>Test a failure</summary><p>Begin the text with <code>!fail</code> to simulate a deterministic fault. The same payload will fail after redrive.</p></details></section>
+<section><h2>Queue pressure</h2><div id="pressure"></div><ul id="diagnostics"></ul>
+<p>Pausing prevents new leases. Work already leased can finish.</p></section>
+</aside>
+<article>
+<section><div class="row"><h2>Recent jobs</h2><button id="export" disabled>Export page CSV</button></div>
+<div class="filters">
+<label>Tenant<select id="tenant"><option value="">All tenants</option></select></label>
+<label>Phase<select id="phase"><option value="">All phases</option><option value="readyNow">Ready now</option><option value="delayed">Delayed</option><option value="active">Active lease</option><option value="expired">Expired lease</option><option value="poison">Quarantined</option><option value="done">Completed</option></select></label>
+<label>Search this page<input type="search" id="q" placeholder="Job ID or tenant"></label></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Recent jobs"><table><thead><tr><th>Job ID<th>Tenant<th>Priority<th>State<th>Tries<th>Fence<th>Words<th>Action</thead><tbody id="jobs"></tbody></table></div>
+<p id="empty">Loading jobs…</p>
+<div class="row pager"><small id="count" role="status"></small><div class="group"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></div></div>
+<p>Priority shows base → effective. Expand a job ID for its due time and wait. CSV excludes text payloads.</p>
+</section>
+<section><div class="row"><h2>Tenant pressure</h2><button id="all">All jobs</button></div>
+<p>Across the entire queue. Choose a tenant to filter jobs. Bars show ready, delayed, leased, expired and quarantined counts.</p>
+<div class="legend"><span>Ready</span><span>Delayed</span><span>Leased</span><span>Expired</span><span>Quarantined</span></div>
+<div id="tenants"></div></section>
+</article></div>
+<section class="ingress"><div class="row"><h2>ElasticMQ ingress</h2><small>Since launch · Direct submissions excluded</small></div><p id="broker"></p>
+<dl id="ingress"></dl></section>
+<dialog id="review" aria-labelledby="reviewTitle"><h2 id="reviewTitle">Redrive quarantined job?</h2>
+<p id="target"></p><p>Attempts reset to zero and the job becomes ready immediately. Fence history is retained. A payload beginning with <code>!fail</code> will fail again.</p>
+<p role="status" id="check"></p>
+<div class="group"><button id="cancel">Cancel</button><button id="confirm">Confirm redrive</button></div></dialog>
+</main></body></html>
