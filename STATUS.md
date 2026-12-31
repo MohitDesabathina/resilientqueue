@@ -1,4 +1,14 @@
-> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+# Development notes
+
+GitHub records December 30, 2026 (UTC) as the creation date of this repository. Earlier commit dates include reconstructed milestones and cannot establish the original development timeline. For example, the [version of SPEC.md recorded on 2026-01-11](https://github.com/MohitDesabathina/resilientqueue/blob/1233f7013265d1bb5d3e6eee58585eeb86c517d3/SPEC.md) contains a reference to 2026-12-29.
+
+Earlier work logs refer to “Agent 2.” The [documentation change](https://github.com/MohitDesabathina/resilientqueue/commit/1ccbd5d1bf2e1a24a1ec33b972114ba0012b2f3d) preserves the original wording in its diff. That label does not identify the author of individual code changes.
+
+OpenAI Codex assisted with documentation and CI configuration. See the [workflow](.github/workflows/ci.yml) for the checks it runs and [GitHub Actions](https://github.com/MohitDesabathina/resilientqueue/actions/workflows/ci.yml) for results by commit. The [benchmark notes](BENCHMARK.md) describe the available measurements.
+
+## Historical log
+
+The entries below retain the original build notes. Pending tasks, local paths and packaging results reflect those runs. Some referenced files are outside this repository. Follow the [README](README.md) for current instructions.
 
 # Implementing | 39. Requirements inspected. New application. Tests NOT RUN. Next build queue transactions.
 Maven 3.9.11 -B -ntp test with app-local repo, exit 0 in 27.831 s. StoreTest 7/7 incl restart, fencing, contention and rollback. Private evidence/store.log. Next verify HTTP and SQS.

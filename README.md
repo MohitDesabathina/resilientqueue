@@ -2,7 +2,11 @@
 
 A Java worker queue gives tenants turns, leases jobs and rejects late completions from expired workers. Inspect a failed job through retry, quarantine and redelivery to see how the database protects the final word count.
 
-[Implementation](src/main/java/local/queue/QueueStore.java) · [Tests](src/test/java/local/queue/DiagnosticsTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/main/java/local/queue/QueueStore.java) · [Tests](src/test/java/local/queue/DiagnosticsTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/resilientqueue/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/resilientqueue/blob/18577b6daeb722e54351c313dd15694f042748ca/src/test/java/local/queue/DiagnosticsTest.java#L67) · Follow how a waiting job gains priority while the scheduler preserves turns across tenants.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Local synthetic word-count queue. After durable ingestion, a worker can receive the same job more than once. Only the PostgreSQL word count effect is exactly once per successful job ID. Use an isolated single-user workstation. Loopback services are unauthenticated and PostgreSQL trusts local clients.
 
@@ -24,7 +28,3 @@ GET /api returns status. POST /api/pause/true, /api/pause/false and /api/redrive
 
 ## Dispatch controls and tenant queues
 Open Queue overview to pause dispatch, inspect tenant pressure, filter by state and export the visible page without job bodies. Search applies to the current page. Priority increases by one per 30 eligible seconds up to 9. Jobs beginning with !fail exercise retry and quarantine. The confirmation dialog sends expectedFence to POST /api/redrive/{id}. A 409 means refresh and inspect again. GET /api supports tenant, state, offset and limit (1–100). Pressure covers the entire queue. Counters reset at restart. Send all five job fields with integer priority and delaySeconds. Retry an uncertain submission with the same UUID and content. Run verify.bat full and powershell -NoProfile -ExecutionPolicy Bypass -File probe.ps1 -Capture target for isolated Windows checks.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
