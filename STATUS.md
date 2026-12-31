@@ -15,4 +15,4 @@ Release driver passed offline as individual letters. 55d799c cached artifacts ve
 
 ## VERIFYING | superseding audit handoff
 pwsh -File release.ps1 exit 0 .release/9cfaece. Explicit offline setup 54.682s, fast 88.103s under concurrent load 10 passed and benchmark skipped. Isolated verify.bat fast 44.594s exit 0 same coverage. Full 106.828s 11 passed. Launcher 47.455s two exits 0. All stages exit 0. Before/after manifest SHA256 73B99BC5EB3E6355C77FFB20F013259D0F34D5BC1BC8C9541D36C762C2D9E06E. Both ZIPs SHA256 58F1D03F21ABCDF8EC0E739DCD920EDB70C1083DBF8972E84783E6B5CFC82EE2. Use this archive instead of 55d799c. All other limitations stand.
-Agent 2 local iteration · See ../../reports/agent-2/39.md for current results. Original ZIPs and TRANSFER.sha256 predate this work.
+The original ZIPs and TRANSFER.sha256 predate these changes.
