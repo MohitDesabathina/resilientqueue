@@ -1,2 +1,7 @@
 # Claim latency
-Windows x64, Intel Core i5-12500T, Temurin 21.0.13.1+2, embedded PostgreSQL 14.25 with fsync enabled. Maven -Dfull=true verify (verify.bat full). StoreTest.benchmark seeds 10,000 ready 40-word jobs over 50 tenants and 10 priorities. One client, no pool, 20 warmups then 200 claims, separate successful resolution between samples. Wall time includes JDBC connection and commit. Nearest rank p50 59.7231 ms, p95 88.5746 ms, p99 167.2052 ms. Raw evidence/grant.csv in ns. This is not the HTTP or pooled worker latency. The worker sleeps 500 ms between jobs. No throughput SLA.
+
+Windows x64, Intel Core i5-12500T, Temurin 21.0.13.1+2, embedded PostgreSQL 14.25 with fsync enabled. StoreTest.benchmark seeds 10,000 ready 40-word jobs over 50 tenants and 10 priorities. One client, no pool, 20 warmups then 200 claims, separate successful resolution between samples. Wall time includes JDBC connection and commit. Nearest rank p50 59.7231 ms, p95 88.5746 ms, p99 167.2052 ms. New runs write `target/grant.csv` in ns. This is not the HTTP or pooled worker latency. The worker sleeps 500 ms between jobs. No throughput SLA.
+
+## Reproduce locally
+
+After setup, run `verify.bat full` in the project root on Windows. The CSV is generated locally. The original run’s `evidence/grant.csv` is absent from this checkout, so the reported figures are historical and cannot be recomputed from the repository alone. To check a new run, sort the nanoseconds, select one-based ranks `ceil(n × p / 100)` for p = 50, 95 and 99, and divide by 1,000,000 for milliseconds.

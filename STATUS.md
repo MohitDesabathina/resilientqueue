@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # Implementing | 39. Requirements inspected. New application. Tests NOT RUN. Next build queue transactions.
 Maven 3.9.11 -B -ntp test with app-local repo, exit 0 in 27.831 s. StoreTest 7/7 incl restart, fencing, contention and rollback. Private evidence/store.log. Next verify HTTP and SQS.
 Offline Maven -o test -Dtest=StoreTest#sqs exit 0, 1/1 in 16.526 s. evidence/sqs.log. UI and launcher added. Next probe packaged server.
